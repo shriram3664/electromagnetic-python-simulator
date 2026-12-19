@@ -26,3 +26,18 @@ Positions are in metres, charges in coulombs, electric field in N/C. A nonzero p
 ## Reference
 
 K. L. Cristiano, A. Estupinan, D. A. Triana (2019), *Python script used as a simulator for the teaching of the electric field in electromagnetism course*, Journal of Physics: Conference Series 1247 012044. DOI: 10.1088/1742-6596/1247/1/012044.
+
+## Interactive input interface (development branch)
+
+Install the optional UI dependencies and launch from the repository root:
+
+```bash
+python -m pip install -e '.[dev]'
+streamlit run app.py
+```
+
+The Streamlit app supports editable point-charge tables (q in nC, positions in metres),
+presets, field-line/vector/magnitude views, adjustable plot extent and resolution,
+2D slices at a chosen z-coordinate, and PNG export. The field calculation remains
+3D, but the visualization shows only the x and y field components. Continuous
+charge distributions and full 3D visualization are not implemented yet.
