@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 from em_sim.physics.generalized import ChargeElements, make_distribution, field_at_points
+from em_sim.visualization.geometry2d import render_geometry
 
 SHAPES = {
     "Line": ("line", "1D"),
@@ -36,7 +37,7 @@ def build_sources(specs, point_rows):
         elements=make_distribution(shape,density=spec["density"],
                                    total_charge=spec["q_nc"]*1e-9,**geometry)
         all_p.append(elements.positions);all_q.append(elements.charges)
-        groups.append((spec["name"],elements.positions,spec["q_nc"]))
+        groups.append(("geometry",spec))
     for index,row in enumerate(point_rows.to_dict("records"),start=1):
         try:
             values=np.asarray([float(row[k]) for k in POINT_COLS])
@@ -46,7 +47,7 @@ def build_sources(specs, point_rows):
             raise ValueError(f"Point charge row {index} must be finite")
         all_p.append(values[1:][None,:])
         all_q.append(np.array([values[0]*1e-9]))
-        groups.append(("Point",values[1:][None,:],values[0]))
+        groups.append(("point",values[1:][None,:],values[0]))
     if not all_p:
         raise ValueError("Add a distribution or point charge")
     return ChargeElements(np.vstack(all_p),np.concatenate(all_q)),groups
@@ -75,13 +76,14 @@ def draw_field(elements,groups,mode,extent,resolution,plane_z):
             stride=max(1,resolution//24)
             ax.quiver(X[::stride,::stride],Y[::stride,::stride],
                       u[::stride,::stride],v[::stride,::stride],color="teal")
-    for name,positions,q in groups:
-        # Draw a modest subsample of quadrature nodes; avoid plotting thousands.
-        step=max(1,len(positions)//150)
-        sample=positions[::step]
-        color="crimson" if q>0 else "royalblue" if q<0 else "gray"
-        ax.scatter(sample[:,0],sample[:,1],s=9 if name!="Point" else 65,
-                   c=color,alpha=.65,zorder=4,label=name)
+    for kind,*payload in groups:
+        if kind == "geometry":
+            render_geometry(ax,payload[0])
+        else:
+            positions,q=payload
+            color="crimson" if q>0 else "royalblue" if q<0 else "gray"
+            ax.scatter(positions[:,0],positions[:,1],s=65,c=color,
+                       edgecolors="white",linewidths=.5,zorder=7,label="Point")
     ax.set(xlabel="x (m)",ylabel="y (m)",
            title=f"Electrostatic field — XY slice at z={plane_z:g} m")
     ax.set_aspect("equal");ax.set_xlim(-extent,extent);ax.set_ylim(-extent,extent)
@@ -149,7 +151,7 @@ def main():
             buf=io.BytesIO();fig.savefig(buf,format="png",dpi=160,bbox_inches="tight")
             st.download_button("Download PNG",buf.getvalue(),"charge_distribution_field.png","image/png")
             plt.close(fig)
-    st.caption("Geometry is shown as sampled nodes in this prototype. Future updates will render continuous shapes and add 3D PyVista views.")
+    st.caption("Continuous geometries are shown as XY projections. The electric field is evaluated on the selected XY slice; full 3D views are planned for v0.4.0.")
 
 if __name__=="__main__":
     main()
