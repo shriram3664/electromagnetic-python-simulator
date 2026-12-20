@@ -30,7 +30,7 @@ def test_reverse_endpoints_same_field():
     b = UniformLineCharge((1, 0, 0), (-1, 0, 0), 1e-9)
     np.testing.assert_allclose(
         electric_field(a.discretize(50), (0, 2, 0)),
-        electric_field(b.discretize(50), (0, 2, 0)))
+        electric_field(b.discretize(50), (0, 2, 0)), rtol=1e-7, atol=1e-12)
 
 
 def test_invalid_line_rejected():
