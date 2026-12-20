@@ -42,12 +42,7 @@ def render_geometry(ax,spec,*,label=None):
     elif name in ("Cylindrical shell","Solid cylinder"):
         a=c-n*length/2;b=c+n*length/2
         pa=_curve(a,u,v,r);pb=_curve(b,u,v,r)
-        # The projected lateral silhouette is the convex hull of the two end rings.
-        from matplotlib.patches import Polygon as Poly
-        from scipy.spatial import ConvexHull
-        all_xy=np.vstack((pa[:,:2],pb[:,:2]))
-        hull=ConvexHull(all_xy,qhull_options="QJ")
-        ax.add_patch(Poly(all_xy[hull.vertices],facecolor=color,alpha=.10,edgecolor="none",zorder=4))
+        # Show projected end rims; no dependency on a 3D mesh library.
         ax.plot(pa[:,0],pa[:,1],linewidth=2,**kw)
         ax.plot(pb[:,0],pb[:,1],linewidth=2,color=color,zorder=6)
     elif name in ("Spherical shell","Solid sphere"):
